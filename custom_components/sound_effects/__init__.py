@@ -61,19 +61,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: SoundEffectsConfigEntry)
     await manager.async_load()
     entry.runtime_data = SoundEffectsRuntime(client, coordinator, manager)
     entry.async_on_unload(coordinator.async_add_listener(lambda: None))
-    setup_options = entry.options
 
     async def async_catalog_changed(event: Event) -> None:
         await coordinator.async_request_refresh()
 
     entry.async_on_unload(hass.bus.async_listen(EVENT_CATALOG_CHANGED, async_catalog_changed))
 
-    async def async_options_updated(hass: HomeAssistant, entry: SoundEffectsConfigEntry) -> None:
-        """Rebuild the runtime only when options change."""
-        if entry.options != setup_options:
-            await hass.config_entries.async_reload(entry.entry_id)
-
-    entry.async_on_unload(entry.add_update_listener(async_options_updated))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 

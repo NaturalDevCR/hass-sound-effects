@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-import voluptuous as vol
+import probatio as vol
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntryState, ConfigFlowResult
 from homeassistant.core import callback
@@ -178,8 +178,12 @@ class SoundEffectsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return await self._async_connection_form("reconfigure", user_input)
 
 
-class SoundEffectsOptionsFlow(config_entries.OptionsFlow):
-    """Configure public media URLs, an optional season entity, and polling."""
+class SoundEffectsOptionsFlow(config_entries.OptionsFlowWithReload):
+    """Configure public media URLs, an optional season entity, and polling.
+
+    Home Assistant reloads the entry when the options change, rebuilding the runtime and its
+    entity subscriptions.
+    """
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:

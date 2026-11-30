@@ -84,6 +84,22 @@ def entity_id(hass, entry, platform, suffix):
     return found
 
 
+def studio_device(hass, entry):
+    """Return the Studio device registered for an entry."""
+    return dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, entry.entry_id), entry.entry_id
+    )
+
+
+async def save_options(hass, entry, **options: Any):
+    """Save options through the options flow, which reloads the entry when they change."""
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    await hass.config_entries.options.async_configure(
+        result["flow_id"], {**entry.options, **options}
+    )
+    await hass.async_block_till_done()
+
+
 async def select_option(hass, select_entity, option):
     await hass.services.async_call(
         "select",
@@ -120,7 +136,7 @@ async def test_entities_and_device(hass, loaded_entry):
         ("sensor", "category_lion"),
         ("sensor", "category_bath"),
     }
-    device = dr.async_get(hass).async_get_device(identifiers={(DOMAIN, loaded_entry.entry_id)})
+    device = studio_device(hass, loaded_entry)
     assert device is not None
     assert device.name == "Sound Effects Studio"
     assert device.entry_type is DeviceEntryType.SERVICE
@@ -427,14 +443,13 @@ async def test_device_version_updates_after_reconnect(
     mock_offline(aioclient_mock)
     await setup(hass, entry)
     assert hass.states.get(entity_id(hass, entry, "binary_sensor", "connected")).state == STATE_OFF
-    devices = dr.async_get(hass)
-    device = devices.async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+    device = studio_device(hass, entry)
     assert device is not None
     assert device.sw_version is None
 
     mock_studio(aioclient_mock, catalog_payload, version="2.0.1")
     await refresh(hass, entry)
-    device = devices.async_get_device(identifiers={(DOMAIN, entry.entry_id)})
+    device = studio_device(hass, entry)
     assert device.sw_version == "2.0.1"
     assert hass.states.get(entity_id(hass, entry, "binary_sensor", "connected")).state == STATE_ON
     assert await hass.config_entries.async_unload(entry.entry_id)
@@ -502,15 +517,9 @@ async def test_midnight_timer_and_cleanup(hass, aioclient_mock, catalog_payload,
 
 async def test_options_reload_replaces_season_subscription(hass, loaded_entry):
     # Option changes reload the entry, replacing the old season entity subscription.
-    hass.config_entries.async_update_entry(
-        loaded_entry, options={**loaded_entry.options, "season_entity": "input_select.old_season"}
-    )
-    await hass.async_block_till_done()
+    await save_options(hass, loaded_entry, season_entity="input_select.old_season")
     old_manager = loaded_entry.runtime_data.manager
-    hass.config_entries.async_update_entry(
-        loaded_entry, options={**loaded_entry.options, "season_entity": "input_select.new_season"}
-    )
-    await hass.async_block_till_done()
+    await save_options(hass, loaded_entry, season_entity="input_select.new_season")
     assert old_manager._listeners == []
     sensor = entity_id(hass, loaded_entry, "sensor", "active_season")
     hass.states.async_set("input_select.old_season", "Halloween")
