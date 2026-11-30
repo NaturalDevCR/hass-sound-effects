@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, cast
 
-import voluptuous as vol
+import probatio as vol
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
@@ -49,8 +49,10 @@ async def async_register_services(hass: HomeAssistant) -> None:
     async def async_refresh(call: ServiceCall) -> None:
         await _loaded_entry(hass).runtime_data.coordinator.async_refresh()
 
+    # Home Assistant types `schema` as `VolSchemaType`, whose bare `probatio.All` is generic, so
+    # strict Pyright reports `async_register` as partially unknown.
     if not hass.services.has_service(DOMAIN, "select"):
-        hass.services.async_register(
+        hass.services.async_register(  # pyright: ignore[reportUnknownMemberType]
             DOMAIN,
             "select",
             async_select,
@@ -65,7 +67,7 @@ async def async_register_services(hass: HomeAssistant) -> None:
             supports_response=SupportsResponse.OPTIONAL,
         )
     if not hass.services.has_service(DOMAIN, "reset_history"):
-        hass.services.async_register(
+        hass.services.async_register(  # pyright: ignore[reportUnknownMemberType]
             DOMAIN,
             "reset_history",
             async_reset_history,
@@ -73,4 +75,6 @@ async def async_register_services(hass: HomeAssistant) -> None:
             supports_response=SupportsResponse.OPTIONAL,
         )
     if not hass.services.has_service(DOMAIN, "refresh"):
-        hass.services.async_register(DOMAIN, "refresh", async_refresh, schema=vol.Schema({}))
+        hass.services.async_register(  # pyright: ignore[reportUnknownMemberType]
+            DOMAIN, "refresh", async_refresh, schema=vol.Schema({})
+        )

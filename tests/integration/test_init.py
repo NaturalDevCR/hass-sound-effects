@@ -190,7 +190,13 @@ async def test_options_reload(hass, entry, aioclient_mock, catalog_payload):
     online(aioclient_mock, catalog_payload)
     assert await hass.config_entries.async_setup(entry.entry_id)
     with patch.object(hass.config_entries, "async_reload", return_value=True) as reload:
-        hass.config_entries.async_update_entry(entry, options={"scan_interval": 60})
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        await hass.config_entries.options.async_configure(result["flow_id"], {"scan_interval": 60})
+        await hass.async_block_till_done()
+        reload.assert_awaited_once_with(entry.entry_id)
+        # Saving the same options again must not rebuild the runtime.
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        await hass.config_entries.options.async_configure(result["flow_id"], {"scan_interval": 60})
         await hass.async_block_till_done()
         reload.assert_awaited_once_with(entry.entry_id)
     assert await hass.config_entries.async_unload(entry.entry_id)

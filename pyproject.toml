@@ -4,10 +4,10 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hass-sound-effects"
-version = "1.0.1"
+version = "1.0.2"
 description = "Home Assistant Sound Effects app and integration"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.14.2"
 license = { file = "LICENSE" }
 authors = [{ name = "NaturalDevCR" }]
 dependencies = []
@@ -19,7 +19,7 @@ packages = ["app/src/sound_effects_studio"]
 dev = [
     "pytest>=8.3",
     "pytest-asyncio>=0.24",
-    "pytest-homeassistant-custom-component>=0.13.300",
+    "pytest-homeassistant-custom-component>=0.13.375",
     "ruff>=0.8",
     "pyright>=1.1.390",
     "openapi-spec-validator>=0.7.2",
@@ -41,6 +41,7 @@ markers = [
 ]
 
 [tool.ruff]
+# The App image still runs Python 3.13, so keep its source free of 3.14-only syntax.
 target-version = "py313"
 line-length = 100
 # docs/ holds design notes with illustrative code blocks; ruff 0.16+ also formats Markdown.
@@ -55,12 +56,7 @@ known-first-party = ["sound_effects_studio", "custom_components"]
 [tool.pyright]
 include = ["app/src/sound_effects_studio", "custom_components/sound_effects"]
 typeCheckingMode = "strict"
-pythonVersion = "3.13"
+pythonVersion = "3.14"
 venvPath = "."
 venv = ".venv"
 reportMissingTypeStubs = false
-
-[tool.uv]
-# pytest-homeassistant-custom-component >= 0.13.317 requires Python 3.14, while the App image and
-# CI run Python 3.13. Resolve and lock for 3.13 only (Home Assistant needs >= 3.13.2).
-environments = ["python_full_version >= '3.13.2' and python_full_version < '3.14'"]

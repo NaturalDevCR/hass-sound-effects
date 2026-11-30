@@ -1,3 +1,7 @@
+## 1.0.2
+
+- No App changes. Version kept in step with the Sound Effects integration, which now requires Home Assistant 2026.10 or newer.
+
 ## 1.0.1
 
 - Extract audio from MP4/MOV files containing MP3 tracks instead of publishing the video container.

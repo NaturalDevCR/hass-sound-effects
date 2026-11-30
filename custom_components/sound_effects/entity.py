@@ -38,7 +38,9 @@ class SoundEffectsEntity(BaseCoordinatorEntity[SoundEffectsCoordinator]):
     def _handle_coordinator_update(self) -> None:
         """Refresh the shared device version as well as entity state."""
         registry = dr.async_get(self.hass)
-        device = registry.async_get_device(identifiers={(DOMAIN, self.entry.entry_id)})
+        device = registry.async_get_device_by_identifier(
+            (DOMAIN, self.entry.entry_id), self.entry.entry_id
+        )
         version = self.coordinator.data.app_version
         if device is not None and device.sw_version != version:
             registry.async_update_device(device.id, sw_version=version)
